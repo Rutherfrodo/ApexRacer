@@ -1,0 +1,79 @@
+APEX RACING — INSTRUKCJA
+
+Rozpakuj ZIP i otwórz index.html w aktualnej przeglądarce. Pliki index.html, style.css oraz game.js muszą pozostać w jednym folderze. Nie jest wymagany serwer, internet ani instalacja.
+
+Wybierz Monza, Silverstone lub Nordschleife, 0–12 przeciwników oraz 1–5 okrążeń. Naciśnij Rozpocznij wyścig. W trakcie wyścigu ustawienia zostaną zastosowane dopiero po naciśnięciu Nowy wyścig.
+
+Sterowanie: strzałka w górę lub W = gaz; w dół lub S = hamulec, a przy małej prędkości cofanie; w lewo/prawo lub A/D = skręt. P = pauza/wznów, R = ustaw auto na osi toru i zatrzymaj (pomoc po wypadnięciu). Gra jest przeznaczona do sterowania klawiaturą na komputerze.
+
+Kamera śledzi pojazd, miniaturowa mapa pokazuje całą trasę. Prędkość na HUD jest umowna; model jazdy jest uproszczony i nie odzwierciedla parametrów prawdziwych aut. Automatyczna zmiana biegów, utrata przyczepności, dym poślizgu, spowolnienie na trawie, rywale AI, czas, pozycja i okrążenia są dostępne w grze. AI analizuje krzywiznę trasy przed sobą, przyspiesza na prostych, hamuje przed zakrętami i zmienia pas przy bliskim rywalu. Nadal jest to uproszczony model bez pełnej fizyki pojazdów AI. Okrążenie liczy się po przejechaniu pełnej trasy, a nie po skrócie przez linię mety.
+
+Wersja 2: przebudowano punkty kontrolne trzech tras oraz tempo i zachowanie rywali. Układy są autorskimi, przybliżonymi interpretacjami torów, a nie dokładnymi mapami GPS ani oficjalnymi odwzorowaniami. Materiały referencyjne: https://www.monzanet.it/en/circuit/ ; https://www.silverstone.co.uk/sites/default/files/pdf/F1%20Master%20Map%202023.pdf ; https://nuerburgring.de/info/nuerburgring/race-tracks
+
+
+WERSJA 3 — zmiany
+1) Tory: budowane z odcinków (proste i łuki) wg kolejności prawdziwych zakrętów (Monza: Rettifilo, Curva Grande, Roggia, Lesmo, Ascari, Parabolica; Silverstone: Abbey...Club; Nordschleife: Hatzenbach...Galgenkopf, Döttinger Höhe). Nazwy zakrętów na mapie, kerby, żwir (Monza) i asfaltowe pobocza (Silverstone), bariery za torem (Nordschleife – bariery tuż przy torze). Układy to uproszczone, autorskie interpretacje.
+2) Model uszkodzeń (ustawienie: Wyłączony / Łagodny / Realistyczny): przedni spoiler (skręt i docisk z przodu), tylny spoiler (tylna przyczepność, ryzyko uślizgu), silnik (moc i prędkość maksymalna, dym), nadwozie, 4 opony (zużycie, przebicia, ściąganie na bok). Uszkodzenia powstają od uderzeń w bandy i w rywali (zależnie od prędkości i miejsca uderzenia). Zniszczone nadwozie lub silnik = wycofanie z wyścigu. Panel „Stan bolidu” i komunikaty na torze.
+3) Naprawa: strefa BOX po prawej stronie toru tuż przed metą – zatrzymaj się w niej na 3,5 s (pełna naprawa i nowe opony).
+4) Rywale: prędkość liczona z krzywizny linii wyścigowej (hamują dopiero przed zakrętami, jadą optymalnym torem), poziom: Normalny / Trudny / Mistrz. Omijają i wyprzedzają, po uszkodzeniach zwalniają. Kolizja z rywalem uszkadza oba auta.
+
+WERSJA 4
+- Zarzucanie: ustawienie „Prowadzenie” (Arcade / Normalne / Symulacja). Gaz w zakręcie i hamowanie przy skręcie obniżają tylną przyczepność; SPACJA = hamulec ręczny (łatwe wprowadzenie w poślizg). Ślady opon zostają na asfalcie.
+- Poziom trudności: Łatwy / Normalny / Trudny to presety (uszkodzenia + rywale + prowadzenie); zmiana pojedynczej opcji przełącza na „Własny”.
+- Czasy: tor ma 3 sektory. Pasek S1–S3 pokazuje międzyczasy i różnicę do najlepszego, obok czas ostatniego i najlepszego okrążenia; tabela „Okrążenia” w prawym panelu. Kolory: fioletowy = najlepszy w wyścigu (także od rywali), zielony = Twój rekord, żółty = wolniej.
+
+WERSJA 5
+- Poślizg: gaz w zakręcie, hamowanie przy skręcie i hamulec ręczny (spacja) wyraźnie zmniejszają tylną przyczepność – tył ucieka, auto robi kąt, a w trybie Symulacja trzeba kontrować kierownicą, bo inaczej obróci się.
+- Rywale mają zróżnicowaną siłę: najlepszy i najsłabszy wg poziomu (Normalny 90–104%, Trudny 95–110%, Mistrz 100–114%), reszta równomiernie pomiędzy; procent widać nad autem. Kolejność na starcie jest losowa.
+- Wyprzedzanie: rywal dojeżdża, wybiera stronę, trzyma ją aż do ominięcia, korzysta z cienia aerodynamicznego, nie dociska bliżej niż to bezpieczne i zostawia miejsce autom obok.
+
+WERSJA 6
+- Start: odliczanie 5-4-3-2-1 z pięcioma czerwonymi światłami (jedno na sekundę), po zgaszeniu pojawia się pięć zielonych i napis GO!. Podczas odliczania auta stoją na polach startowych.
+- Gracz zawsze startuje z ostatniego miejsca stawki. Czas wyścigu i okrążeń liczy się od zielonego światła.
+
+WERSJA 7
+- Ustawienia są suwakami w %: Zarzucanie auta (0–100%), Siła uszkodzeń (0–150%), Najsłabszy i Najlepszy rywal (tempo w %). Presety Łatwy/Normalny/Trudny ustawiają suwaki, każdą wartość można potem zmienić.
+- Skręt jest wygładzony (krótkie stuknięcie w klawisz = mały skręt), a boczny poślizg zamienia się częściowo w prędkość do przodu, więc zarzucanie nie hamuje auta tak mocno jak wcześniej.
+
+WERSJA 8
+- Monza i Silverstone: o ok. 30% szersze, dłuższe (Monza ok. 9,5 tys., Silverstone ok. 10 tys. jednostek) i z dodatkowymi detalami układu: łagodne łuki na prostych (Serraglio, Hamilton/Hangar Straight), Curva Grande i Parabolica złożone z kilku łuków o malejącym promieniu, większy Luffield.
+- Szczegóły wizualne: opony (czerwono-białe) przy bandach, trybuny z kibicami przy mecie i zakrętach, zaplecze boksów, numeracja zakrętów, żółte linie podziału sektorów S2/S3.
+- Okrążenia: suwak do 30.
+
+WERSJA 9
+- Wszystkie tory mają 2× więcej szczegółów trasy: każdy zakręt jest złożony z dwóch łuków (szeroki wjazd, ciaśniejszy wyjazd), a długie proste mają łagodne kinki. Trasa jest próbkowana gęściej (co 8 zamiast 12 px), więc kerby, linia wyścigowa i krzywizny są gładsze i dokładniejsze.
+- Silverstone: nieco większy Luffield i zmniejszona skala, żeby tor nie był zbyt duży dla przeglądarki.
+
+WERSJA 10
+- Długości torów dobrano tak, by okrążenie rywala o sile 100% trwało tyle co w rzeczywistości: Monza ok. 1:44, Silverstone ok. 1:56, Nordschleife ok. 7:48 (zmierzone w symulacji: 104 s / 116 s / 468 s). Długość: Monza ok. 24,6 tys. px, Silverstone ok. 27,3 tys. px, Nordschleife ok. 112 tys. px.
+- Ponieważ tory są ogromne, rysowanie jest kafelkowe (kafelki 1024 px tworzone na bieżąco, najstarsze są usuwane), a ślady opon trzymane osobno. Nordschleife jest bardzo długa, więc jej kształt jest uproszczony — do dokładnego odwzorowania potrzebny jest prawdziwy layout.
+- Czasy dotyczą rywala 100%. Gracz zwykle jedzie wolniej; rywale 95–110% dają czasy ok. 5% wolniej/szybciej.
+
+WERSJA 11
+- Tory Monza, Silverstone i Nordschleife są zbudowane z dostarczonych map (osie torów wyciągnięte z obrazów, skalowane do prawdziwych długości 5793 m / 5891 m / 20630 m). Numeracja i nazwy zakrętów wg map (T1 Rettifilo ... T11 Parabolica; T1 Abbey ... T18 Club; Hatzenbach ... Hohenrain). Dane są w pliku tracks.js — plik musi leżeć obok game.js.
+- Czasy okrążeń rywala 100%: Monza ok. 1:44, Silverstone ok. 1:56, Nordschleife ok. 7:47.
+- Panel stanu bolidu jest półprzezroczysty w prawym dolnym rogu ekranu gry, a mapa toru z pozycjami aut w lewym górnym rogu.
+- Przednie koła skręcają razem z kierownicą (gracza i rywali).
+- Rywale nie skaczą już na boki: wybór strony omijania jest stały, ograniczona jest prędkość zmiany pasa, wygładzona linia wyścigowa, a kierunek auta wynika z faktycznego ruchu.
+
+WERSJA 12 — prędkości
+- V-max 270 km/h (na liczniku). Rozpędzanie jest ok. 80% wolniejsze niż wcześniej: 0–100 km/h ok. 3,6 s, 0–200 ok. 9 s, 0–250 ok. 15 s, 0–265 ok. 20 s.
+- Odczuwalna prędkość +40%: ta sama prędkość na liczniku oznacza o 40% szybszy ruch po torze (1 km/h = 1,47 px/s). Hamowanie, zakręty, poślizg, uszkodzenia i AI przeliczono na nowe jednostki, żeby zachowywały się podobnie jak wcześniej względem prędkości na liczniku.
+- Rywale rozpędzają się według tej samej fizyki co gracz (z uwzględnieniem siły rywala).
+- Tory przeskalowano, żeby okrążenie rywala 100% nadal trwało: Monza ok. 1:44, Silverstone ok. 1:55, Nordschleife ok. 7:48. Tory są więc większe niż w wersji 11.
+
+WERSJA 13
+- Układ: pole gry zajmuje prawie całą szerokość okna i dopasowuje rozdzielczość do rozmiaru okna (więcej widocznego toru). Nad polem gry zostały czasy (pasek statystyk i sektorów S1–S3, ostatnie i najlepsze okrążenie), pod nim są ustawienia wyścigu oraz tabela okrążeń.
+- V-max 300 km/h.
+- Przyspieszanie: do 150 km/h bez zmian, w zakresie 150–250 km/h o 30% wolniejsze, w zakresie 250–300 km/h o 40% wolniejsze. Orientacyjnie (płaska prosta): 0–100 km/h ok. 3,5 s, 0–150 ok. 6 s, 0–200 ok. 10 s, 0–250 ok. 18 s, 0–280 ok. 33 s, 0–295 ok. 52 s.
+- Rywale rozpędzają się według tej samej krzywej. Tory przeskalowano ponownie, żeby okrążenie rywala 100% nadal trwało ok. 1:44 / 1:56 / 7:48.
+
+WERSJA 14 — kamera
+- Auto jest przesunięte na przeciwną stronę ekranu względem kierunku jazdy (jadąc w górę jest na dole ekranu, jadąc w prawo po lewej itd.), więc przed autem jest zawsze duży zapas widoku. Zapas rośnie z prędkością (od postoju do ok. 120 px/s) i płynnie reaguje na zmianę kierunku.
+- Przy dużej prędkości widok oddala się (z 1,42x do 0,95x). Przy 300 km/h widać ok. 1,4 s jazdy w pionie i ok. 2,3 s w poziomie (wcześniej ok. 0,5 s w pionie).
+- Ustawienia kamery są w game.js w stałej CAM: z0 (zoom w postoju), z1 (zoom przy V-max), k (przesunięcie auta w stronę tyłu ekranu, 0 = środek), rate (szybkość podążania).
+
+WERSJA 15 — sztywniejsza kamera
+- Przesunięcie kamery (auto po przeciwnej stronie ekranu) bierze kierunek z przebiegu toru przed autem, a nie z kierunku jazdy auta, więc ruchy kierownicą i poślizgi nie rozkołysują obrazu. Samo przesunięcie zmienia się powoli (CAM.orate), a kamera podąża za autem sztywno (CAM.rate = 10, z kompensacją prędkości, więc auto stoi stabilnie na ekranie).
+- Zoom zależy od wygładzonej prędkości (nie „oddycha” przy każdym hamowaniu).
+- Pomiar w symulacji: średni ruch auta względem ekranu spadł z ok. 130–180 px/s do ok. 60 px/s, a największe skoki z ok. 1100 px/s do ok. 150–200 px/s.
