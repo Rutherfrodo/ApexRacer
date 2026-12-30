@@ -25,11 +25,13 @@ for (const file of filesToCopy) {
 
 fs.cpSync(path.join(root, "icons"), path.join(wwwDir, "icons"), { recursive: true });
 
-// Copy launcher icon for Android home screen
+// Copy xxxhdpi launcher icons only when generated icons exist (all mipmap-* densities live in res/)
 const mipmapDir = path.join(root, "android", "app", "src", "main", "res", "mipmap-xxxhdpi");
 fs.mkdirSync(mipmapDir, { recursive: true });
 fs.copyFileSync(path.join(root, "icons", "pwa-192x192.png"), path.join(mipmapDir, "ic_launcher.png"));
-fs.copyFileSync(path.join(root, "icons", "pwa-maskable-512x512.png"), path.join(mipmapDir, "ic_launcher_round.png"));
+if (fs.existsSync(path.join(root, "icons", "ic_launcher_foreground.png"))) {
+  fs.copyFileSync(path.join(root, "icons", "ic_launcher_foreground.png"), path.join(mipmapDir, "ic_launcher_foreground.png"));
+}
 
 const versionProps = [
   `APP_ID=${version.appId}`,

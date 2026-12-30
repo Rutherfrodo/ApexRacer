@@ -1,4 +1,4 @@
-const CACHE_VERSION = "apex-racing-v16";
+const CACHE_VERSION = "apex-racing-v16-icons";
 const ASSETS = [
   "/",
   "/index.html",
@@ -7,7 +7,6 @@ const ASSETS = [
   "/game.js",
   "/manifest.webmanifest",
   "/version.json",
-  "/icons/icon.svg",
   "/icons/pwa-192x192.png",
   "/icons/pwa-512x512.png",
   "/icons/pwa-maskable-512x512.png",

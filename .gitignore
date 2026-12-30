@@ -1,0 +1,28 @@
+# Node.js
+node_modules/
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist-apk/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.idea/
+android/*.iml
+android/app/*.iml
+
+# Signing secrets (NIGDY nie commituj prywatnego klucza do repozytorium!)
+android/keystore.properties
+android/*.jks
+android/*.keystore
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db
