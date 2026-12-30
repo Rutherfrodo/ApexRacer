@@ -114,10 +114,10 @@ function drawMap(){if(!track)return;mc.clearRect(0,0,300,210);mc.fillStyle="#102
 // ---------- uszkodzenia ----------
 const MSG=[["fw",.5,"Uszkodzony przedni spoiler"],["fw",0,"Oderwany przedni spoiler!"],["rw",.5,"Uszkodzony tylny spoiler"],["rw",0,"Oderwany tylny spoiler!"],["eng",.5,"Uszkodzony silnik"],["eng",.2,"Silnik na granicy awarii!"],["body",.4,"Poważne uszkodzenie nadwozia"]],WN=["lewy przód","prawy przód","lewy tył","prawy tył"];
 function toast(t,ok){const e=document.createElement("div");e.textContent=t;if(ok)e.className="ok";$("toasts").appendChild(e);setTimeout(()=>e.remove(),2800)}
-function check(c){const d=c.d;if(c!==car)return;for(const[k,th,t]of MSG)if(d[k]<=th&&!c.w[k+th]){c.w[k+th]=1;toast(t)}
- for(let i=0;i<4;i++)if(d.p[i]&&!c.w["p"+i]){c.w["p"+i]=1;toast("Przebita opona: "+WN[i])}
+function check(c){const d=c.d;if(c!==car)return;for(const[k,th,t]of MSG)if(d[k]<=th&&!c.w[k+th]){c.w[k+th]=1;toast(t);if(window.APEX_AUDIO)APEX_AUDIO.playWarn()}
+ for(let i=0;i<4;i++)if(d.p[i]&&!c.w["p"+i]){c.w["p"+i]=1;toast("Przebita opona: "+WN[i]);if(window.APEX_AUDIO)APEX_AUDIO.playWarn()}
  if(!c.dead&&(d.body<=0||d.eng<=0)){c.dead=true;end("WYCOFANY","Bolid zniszczony","Uszkodzenia uniemożliwiają dalszą jazdę. Spróbuj jeszcze raz — unikaj ścian i kontaktu z rywalami.")}}
-function hit(c,imp,fx,side,sc=1){if(!race||!race.dm||imp<20)return;const f=Math.pow(clamp((imp-20)/210,0,1.8),1.4)*race.dm*sc,d=c.d,r=()=>.7+Math.random()*.6,wi=(fx>0?0:2)+(side>0?1:0);
+function hit(c,imp,fx,side,sc=1){if(c===car&&imp>=18&&window.APEX_AUDIO)APEX_AUDIO.playCollision(imp);if(!race||!race.dm||imp<20)return;const f=Math.pow(clamp((imp-20)/210,0,1.8),1.4)*race.dm*sc,d=c.d,r=()=>.7+Math.random()*.6,wi=(fx>0?0:2)+(side>0?1:0);
  if(fx>.4){d.fw-=1.3*f*r();d.body-=.3*f;d.t[wi]-=.4*f*r()}else if(fx<-.4){d.rw-=1.3*f*r();d.eng-=.25*f;d.body-=.3*f;d.t[wi]-=.3*f*r()}else{d.body-=.5*f;d.t[side>0?1:0]-=.3*f;d.t[side>0?3:2]-=.25*f}
  if(f>.7)d.eng-=(f-.7)*.5;if(f>.3&&Math.random()<.45*f)d.p[wi]=1;
  for(const k of["fw","rw","eng","body"])d[k]=clamp(d[k],0,1);for(let i=0;i<4;i++)d.t[i]=clamp(d.t[i],0,1);
@@ -134,7 +134,7 @@ function sectorTick(o,pl,pr){const T=track,k=Math.floor(pr/(T.length/3));if(k<=o
  o.pb[i]=Math.min(o.pb[i],t);const e=$("b"+i);e.className=cls;e.children[1].textContent=fmt(t);e.children[2].textContent=isFinite(prev)?(t-prev>=0?"+":"−")+Math.abs(t-prev).toFixed(3):"";
  if(lap!==null){const row={n:o.laps.length+1,c:o.cur.slice(),t:lap,lc,sc:(o.laps.cs||[]).slice()};o.pbLap=Math.min(o.pbLap,lap);o.laps.push(row);o.cur=[];
   $("blast").className=lc;$("blast").children[1].textContent=fmt(lap);$("bbest").className=lap<=race.bestLap+1e-9?"pu":"gr";$("bbest").children[1].textContent=fmt(o.pbLap);
-  $("lapsb").innerHTML=o.laps.slice(-8).map(r=>`<tr><td>${r.n}</td>${r.c.map(x=>`<td>${fmt(x)}</td>`).join("")}<td class="${r.lc}">${fmt(r.t)}</td></tr>`).join("");toast(`Okrążenie ${o.laps.length}: ${fmt(lap)}`,lc!=="ye")}
+  $("lapsb").innerHTML=o.laps.slice(-8).map(r=>`<tr><td>${r.n}</td>${r.c.map(x=>`<td>${fmt(x)}</td>`).join("")}<td class="${r.lc}">${fmt(r.t)}</td></tr>`).join("");toast(`Okrążenie ${o.laps.length}: ${fmt(lap)}`,lc!=="ye");if(window.APEX_AUDIO)APEX_AUDIO.playLapChime(lc!=="ye")}
  o.sc=(o.sc||[]);o.sc[i]=cls}
 // ---------- wyścig ----------
 function start(){setTrack();const count=Number($("opponents").value),air=aiRange(),dm=Number($("damage").value)/100;
@@ -143,7 +143,7 @@ function start(){setTrack();const count=Number($("opponents").value),air=aiRange
  const sk=Array.from({length:count},(_,i)=>lerp(air[1],air[0],count>1?i/(count-1):0)).sort(()=>Math.random()-.5);
  bots=Array.from({length:count},(_,i)=>{const s=-(i*50+12),q=pointAt(s);return{s:(s+track.length)%track.length,lap:-1,pace:0,skill:sk[i],ot:0,side:i%2?1:-1,seed:i*1.9,lane:(i%2?1:-1)*16,dmg:0,rb:1,st:0,kmax:-9,cur:[],secT:0,color:["#faac8c","#b69dff","#8fe2b3","#f6cf83","#f18aa6"][i%5],x:q.x,y:q.y,a:q.angle}});
  particles=[];race={state:"running",time:0,laps:Number($("laps").value),place:count+1,dm,pit:0,cd:5,go:0,slide:clamp(Number($("hd").value)/100,0,1),best:[1/0,1/0,1/0],bestLap:1/0};resetLaps();
- $("overlay").classList.add("hidden");$("pause").disabled=false;if($("mPause"))$("mPause").disabled=false;if($("mReset"))$("mReset").disabled=false;$("state").textContent="WYŚCIG";$("hint").textContent=HINT;keys.clear();touchKeys.clear();activePointers.clear();document.body.classList.add("racing");document.body.classList.remove("sheet-open","show-settings","show-laps");view.x=car.x;view.y=car.y;view.sp=0;view.zoom=baseZoom(0);requestWakeLock();hud()}
+ $("overlay").classList.add("hidden");$("pause").disabled=false;if($("mPause"))$("mPause").disabled=false;if($("mReset"))$("mReset").disabled=false;$("state").textContent="WYŚCIG";$("hint").textContent=HINT;keys.clear();touchKeys.clear();activePointers.clear();document.body.classList.add("racing");document.body.classList.remove("sheet-open","show-settings","show-laps");view.x=car.x;view.y=car.y;view.sp=0;view.zoom=baseZoom(0);requestWakeLock();if(window.APEX_AUDIO)APEX_AUDIO.unlock();hud()}
 function resetCar(){if(!car||!race||race.state==="finished")return;const n=nearest(car.x,car.y),q=pointAt(n.s);car.x=q.x;car.y=q.y;car.a=q.angle;car.vx=car.vy=car.spin=0;car.lastS=n.s;car.hint=n.i;particles=[];view.x=car.x;view.y=car.y}
 function show(eye,title,detail,button){$("eyebrow").textContent=eye;$("message").textContent=title;$("detail").textContent=detail;$("action").textContent=button;$("overlay").classList.remove("hidden")}
 function end(eye,title,detail){race.state="finished";$("pause").disabled=true;if($("mPause"))$("mPause").disabled=true;if($("mReset"))$("mReset").disabled=true;document.body.classList.remove("racing");releaseWakeLock();$("state").textContent=eye==="META"?"META":"WYCOFANY";show(eye,title,detail,"▶ Jeszcze raz")}
@@ -189,7 +189,7 @@ function update(dt){if(!race||race.state!=="running")return;if(race.cd>0){race.c
  if(nx.d<T.D&&Math.abs(delta)<90){car.progress=Math.max(-2500,car.progress+delta);if(delta>0&&car.progress>=T.length*(car.lap+1)){car.lap++;if(car.lap>=race.laps){end("META","Wyścig ukończony!",`Tor: ${T.name} · czas: ${$("time").textContent} · pozycja: ${race.place}/${bots.length+1} · najlepsze okrążenie: ${fmt(car.pbLap)} · stan bolidu: ${cond(d)}%.`);return}}}car.lastS=nx.s;
  sectorTick(car,true,car.progress);
  // serwis
- if(inPit&&spd<8&&!car.dead){race.pit+=dt;$("hint").textContent=`SERWIS… ${Math.max(0,3.5-race.pit).toFixed(1)} s`;if(race.pit>=3.5){car.d=newDmg();car.w={};race.pit=0;$("hint").textContent=HINT;toast("Serwis zakończony: naprawa i nowe opony",1)}}else{if(race.pit>0)$("hint").textContent=HINT;race.pit=0}
+ if(inPit&&spd<8&&!car.dead){race.pit+=dt;$("hint").textContent=`SERWIS… ${Math.max(0,3.5-race.pit).toFixed(1)} s`;if(race.pit>=3.5){car.d=newDmg();car.w={};race.pit=0;$("hint").textContent=HINT;toast("Serwis zakończony: naprawa i nowe opony",1);if(window.APEX_AUDIO)APEX_AUDIO.playPitDone()}}else{if(race.pit>0)$("hint").textContent=HINT;race.pit=0}
  // rywale (AI): profil prędkości z linii wyścigowej, hamowanie przed zakrętami, omijanie
  const m=hw-18,pSpd=Math.hypot(car.vx,car.vy);
  for(const b of bots){
@@ -209,6 +209,8 @@ function update(dt){if(!race||race.state!=="running")return;if(race.cd>0){race.c
    if(cl>20&&car.hc<=0){car.hc=.3;const fx=ux*Math.cos(car.a)+uy*Math.sin(car.a),sd=-ux*Math.sin(car.a)+uy*Math.cos(car.a);car.spin+=-fx*sd*cl*.0086;hit(car,cl,fx,sd>0?1:-1);b.dmg=Math.min(.7,b.dmg+Math.pow(clamp((cl-20)/210,0,1.8),1.4)*.5*race.dm)}}}
  if(race.state!=="running")return;
  race.place=1+bots.filter(b=>b.lap*T.length+b.s>car.progress).length;
+ let nearD=9999,nearV=0;for(const b of bots){const bd=Math.hypot(car.x-b.x,car.y-b.y);if(bd<nearD){nearD=bd;nearV=b.pace*KMH}}
+ audioState.running=true;audioState.cd=0;audioState.go=race.go;audioState.speedKmh=spd*KMH;audioState.gas=gas;audioState.brake=brake;audioState.gear=car.gear;audioState.slip=grass?0:clamp((Math.abs(lat)-18)/95,0,1);audioState.offRoad=gravel?2:grass?1:0;audioState.dead=car.dead;audioState.nearestBotDist=nearD;audioState.nearestBotKmh=nearV;
  cam(dt);hud()}
 
 // ---------- rysowanie ----------
@@ -237,7 +239,8 @@ function draw(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.fil
   for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(-100+i*50,32,19,0,TAU);ctx.fillStyle=race.cd>0?(i<on?"#ff2d2d":"#3a1215"):"#2cff6b";if(race.cd>0?i<on:true){ctx.shadowColor=race.cd>0?"#ff2d2d":"#2cff6b";ctx.shadowBlur=18}ctx.fill();ctx.shadowBlur=0}
   ctx.fillStyle=race.cd>0?"#fff":"#2cff6b";ctx.font="bold 54px system-ui";ctx.textAlign="center";ctx.fillText(race.cd>0?String(Math.ceil(race.cd)):"GO!",0,124);ctx.restore()}}
 function prefetch(){if(!car||!track)return;const cx=Math.floor(view.x/TS),cy=Math.floor(view.y/TS);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(!tiles.has((cx+dx)+","+(cy+dy))){getTile(cx+dx,cy+dy);return}}
-function loop(t){const dt=Math.min((t-last)/1000||0,.035);last=t;if(frame%15===0)fit();update(dt);draw();prefetch();frame++;if(frame%3===0){if(car)drawMap();drawStatus()}requestAnimationFrame(loop)}
+const audioState={running:false,cd:0,go:0,speedKmh:0,gas:false,brake:false,gear:"N",slip:0,offRoad:0,dead:false,nearestBotDist:9999,nearestBotKmh:0};
+function loop(t){const dt=Math.min((t-last)/1000||0,.035);last=t;if(frame%15===0)fit();if(race&&race.state==="running"&&race.cd>0){audioState.running=true;audioState.cd=race.cd;audioState.go=0;audioState.speedKmh=0;audioState.gas=keys.has("arrowup")||keys.has("w")||touchKeys.has("w");audioState.brake=false;audioState.gear="1";audioState.slip=0;audioState.offRoad=0;audioState.dead=false;audioState.nearestBotDist=9999}else if(!race||race.state!=="running"){audioState.running=false}update(dt);if(window.APEX_AUDIO)APEX_AUDIO.update(audioState);draw();prefetch();frame++;if(frame%3===0){if(car)drawMap();drawStatus()}requestAnimationFrame(loop)}
 
 // ---------- sterowanie dotykowe i funkcje mobilne ----------
 const touchKeys=new Set(),activePointers=new Map();
@@ -247,7 +250,7 @@ function clearTouchInputs(){activePointers.clear();touchKeys.clear();syncTouchBu
 function bindTouchControls(){
  document.querySelectorAll("[data-key]").forEach(btn=>{
   const key=btn.dataset.key;
-  const down=e=>{e.preventDefault();if(btn.setPointerCapture)try{btn.setPointerCapture(e.pointerId)}catch{}activePointers.set(e.pointerId,key);recomputeTouchKeys();if(navigator.vibrate)try{navigator.vibrate(10)}catch{}};
+  const down=e=>{e.preventDefault();if(window.APEX_AUDIO)APEX_AUDIO.unlock();if(btn.setPointerCapture)try{btn.setPointerCapture(e.pointerId)}catch{}activePointers.set(e.pointerId,key);recomputeTouchKeys();if(navigator.vibrate)try{navigator.vibrate(10)}catch{}};
   const up=e=>{if(activePointers.has(e.pointerId)){activePointers.delete(e.pointerId);recomputeTouchKeys()}};
   btn.addEventListener("pointerdown",down,{passive:false});
   btn.addEventListener("pointerup",up);
@@ -319,6 +322,29 @@ if($("mLaps"))$("mLaps").addEventListener("click",()=>openSheet("laps"));
 if($("mFull"))$("mFull").addEventListener("click",toggleFullscreen);
 if($("sheetBackdrop"))$("sheetBackdrop").addEventListener("click",closeSheets);
 document.querySelectorAll("[data-close-sheet]").forEach(b=>b.addEventListener("click",closeSheets));
-document.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="p"&&!e.repeat)toggle();else if(k==="r"&&!e.repeat)resetCar();else if(k==="escape")closeSheets();else keys.add(k)});
+// ---------- audio UI (silnik i 5 utworów wyścigowych) ----------
+function setupAudioUI(){
+ const A=window.APEX_AUDIO;if(!A)return;
+ const sel=$("songSelect"),mv=$("musicVol"),sv=$("sfxVol"),mvVal=$("musicVolValue"),svVal=$("sfxVolValue");
+ const syncMute=()=>{const m=A.getPrefs().muted,icon=m?"🔇":"🔊";if($("muteBtn")){$("muteBtn").textContent=icon;$("muteBtn").classList.toggle("muted",m)}if($("mMute"))$("mMute").textContent=icon};
+ const syncSong=(song,idx)=>{if(sel)sel.value=String(idx);if($("nextSongBtn"))$("nextSongBtn").textContent=`♪ ${song.name}`};
+ if(sel){sel.innerHTML=A.songs.map((s,i)=>`<option value="${i}">${i+1}. ${s.name} (${s.bpm} BPM)</option>`).join("");sel.value=String(A.getPrefs().trackIndex);sel.addEventListener("change",()=>{A.unlock();const s=A.setTrack(Number(sel.value));toast(`♪ ${s.name}`,1)})}
+ const doNext=()=>{const s=A.nextTrack();toast(`♪ ${s.name}`,1)};
+ const doPrev=()=>{A.unlock();const s=A.prevTrack();toast(`♪ ${s.name}`,1)};
+ const doMute=()=>{A.unlock();const m=A.toggleMute();syncMute();toast(m?"Dźwięk wyciszony":"Dźwięk włączony",1)};
+ if($("nextSong"))$("nextSong").addEventListener("click",doNext);
+ if($("prevSong"))$("prevSong").addEventListener("click",doPrev);
+ if($("nextSongBtn"))$("nextSongBtn").addEventListener("click",doNext);
+ if($("mNextSong"))$("mNextSong").addEventListener("click",doNext);
+ if($("muteBtn"))$("muteBtn").addEventListener("click",doMute);
+ if($("mMute"))$("mMute").addEventListener("click",doMute);
+ if(mv){mv.value=String(Math.round(A.getPrefs().musicVol*100));if(mvVal)mvVal.textContent=mv.value+"%";mv.addEventListener("input",()=>{A.unlock();A.setMusicVol(Number(mv.value)/100);if(mvVal)mvVal.textContent=mv.value+"%"})}
+ if(sv){sv.value=String(Math.round(A.getPrefs().sfxVol*100));if(svVal)svVal.textContent=sv.value+"%";sv.addEventListener("input",()=>{A.unlock();A.setSfxVol(Number(sv.value)/100);if(svVal)svVal.textContent=sv.value+"%"})}
+ A.onTrackChange(syncSong);
+ syncSong(A.getCurrentSong(),A.getPrefs().trackIndex);
+ syncMute();
+}
+document.addEventListener("pointerdown",()=>{if(window.APEX_AUDIO)APEX_AUDIO.unlock()},{once:true,passive:true});
+document.addEventListener("keydown",e=>{if(window.APEX_AUDIO)APEX_AUDIO.unlock();const k=e.key.toLowerCase();if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="p"&&!e.repeat)toggle();else if(k==="r"&&!e.repeat)resetCar();else if(k==="m"&&!e.repeat&&window.APEX_AUDIO){const m=APEX_AUDIO.toggleMute(),icon=m?"🔇":"🔊";if($("muteBtn")){$("muteBtn").textContent=icon;$("muteBtn").classList.toggle("muted",m)}if($("mMute"))$("mMute").textContent=icon}else if(k==="escape")closeSheets();else keys.add(k)});
 document.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>{keys.clear();clearTouchInputs();if(race?.state==="running")toggle()});
-bindTouchControls();fit();setTrack();requestAnimationFrame(loop);
+setupAudioUI();bindTouchControls();fit();setTrack();requestAnimationFrame(loop);

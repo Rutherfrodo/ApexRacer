@@ -1,9 +1,10 @@
-const CACHE_VERSION = "apex-racing-v16-icons";
+const CACHE_VERSION = "apex-racing-v17";
 const ASSETS = [
   "/",
   "/index.html",
   "/style.css",
   "/tracks.js",
+  "/audio.js",
   "/game.js",
   "/manifest.webmanifest",
   "/version.json",
@@ -27,8 +28,6 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first for HTML/version so updates propagate cleanly without stale cache conflicts;
-// Cache-first with background refresh for static assets.
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;

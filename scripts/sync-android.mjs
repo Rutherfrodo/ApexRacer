@@ -13,6 +13,7 @@ const filesToCopy = [
   "index.html",
   "style.css",
   "tracks.js",
+  "audio.js",
   "game.js",
   "manifest.webmanifest",
   "sw.js",

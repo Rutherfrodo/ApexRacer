@@ -18,6 +18,7 @@
   <title>APEX / Wyścigi z góry</title>
   <link rel="stylesheet" href="style.css">
   <script src="tracks.js"></script>
+  <script src="audio.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
@@ -29,8 +30,10 @@
         <p>Trzy wielkie tory. Prowadzenie z bezwładnością. Walka koło w koło.</p>
       </div>
       <div class="header-actions">
+        <button id="nextSongBtn" class="chip audio-chip" title="Następny utwór">♪ Apex Velocity</button>
+        <button id="muteBtn" class="chip audio-chip" title="Wycisz / włącz dźwięk">🔊</button>
         <button id="installBtn" class="chip install-chip" hidden>⬇ Zainstaluj na Androidzie</button>
-        <span class="chip" id="verChip">◉ V16 (1.16.0)</span>
+        <span class="chip" id="verChip">◉ V17 (1.17.0)</span>
       </div>
     </header>
 
@@ -74,6 +77,8 @@
               <div class="mh-stat mh-time"><small>CZAS</small><strong id="mTime">00:00.0</strong></div>
             </div>
             <div class="mh-right">
+              <button type="button" id="mNextSong" class="mh-btn" aria-label="Następny utwór">♪</button>
+              <button type="button" id="mMute" class="mh-btn" aria-label="Dźwięk">🔊</button>
               <button type="button" id="mLaps" class="mh-btn" aria-label="Czasy okrążeń">⏱</button>
               <button type="button" id="mSettings" class="mh-btn" aria-label="Ustawienia">⚙</button>
               <button type="button" id="mFull" class="mh-btn" aria-label="Pełny ekran">⛶</button>
@@ -184,6 +189,24 @@
               <label for="aimax">Najlepszy rywal <strong id="aimaxValue">110%</strong></label>
               <input id="aimax" type="range" min="80" max="140" value="110">
               <div class="range"><span>80%</span><span>140%</span></div>
+            </div>
+            <div class="fld">
+              <label for="songSelect">Muzyka wyścigowa</label>
+              <div class="audio-row">
+                <button type="button" id="prevSong" aria-label="Poprzedni utwór">⏮</button>
+                <select id="songSelect"></select>
+                <button type="button" id="nextSong" aria-label="Następny utwór">⏭</button>
+              </div>
+            </div>
+            <div class="fld">
+              <label for="musicVol">Głośność muzyki <strong id="musicVolValue">50%</strong></label>
+              <input id="musicVol" type="range" min="0" max="100" value="50">
+              <div class="range"><span>cisza</span><span>100%</span></div>
+            </div>
+            <div class="fld">
+              <label for="sfxVol">Silnik i efekty <strong id="sfxVolValue">72%</strong></label>
+              <input id="sfxVol" type="range" min="0" max="100" value="72">
+              <div class="range"><span>cisza</span><span>100%</span></div>
             </div>
           </div>
           <div class="btns">
