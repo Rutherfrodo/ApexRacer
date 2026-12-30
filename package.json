@@ -1,0 +1,19 @@
+{
+  "name": "apex-racing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "APEX Racing — top-down HTML5 Canvas racing game",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "icons": "node scripts/generate-icons.mjs",
+    "android:sync": "node scripts/sync-android.mjs",
+    "build": "node scripts/sync-android.mjs && node --check server.js && node --check game.js && node --check tracks.js && node --check sw.js",
+    "lint": "node --check server.js && node --check game.js && node --check tracks.js && node --check sw.js && node --check scripts/sync-android.mjs && node --check scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

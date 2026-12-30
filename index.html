@@ -1,1 +1,218 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX / Wyścigi z góry</title><link rel="stylesheet" href="style.css"><script src="tracks.js"></script><script src="game.js" defer></script></head><body><main class="shell"><header><div><span class="eyebrow">TOP-DOWN RACING / SIMCADE</span><h1>APEX <em>RACING</em></h1><p>Trzy wielkie tory. Prowadzenie z bezwładnością. Walka koło w koło.</p></div><span class="chip">◉ V15</span></header><div class="layout"><section class="panel main"><div class="bar"><div><span class="eyebrow">WYŚCIG</span><h2 id="title">Monza</h2></div><span class="tag" id="state">GOTOWY</span></div><div class="stats"><div><small>OKRĄŻENIE</small><strong id="lap">1 / 3</strong></div><div><small>POZYCJA</small><strong id="position">1 / 1</strong></div><div><small>PRĘDKOŚĆ</small><strong id="speed">0 km/h</strong></div><div><small>BIEG</small><strong id="gear">N</strong></div><div><small>STAN</small><strong id="cond">100%</strong></div><div><small>CZAS</small><strong id="time">00:00.0</strong></div></div><div class="sectors"><div id="b0"><small>S1</small><strong>--</strong><em></em></div><div id="b1"><small>S2</small><strong>--</strong><em></em></div><div id="b2"><small>S3</small><strong>--</strong><em></em></div><div id="blast"><small>OSTATNIE OKR.</small><strong>-:--.---</strong></div><div id="bbest"><small>NAJLEPSZE OKR.</small><strong>-:--.---</strong></div></div><div class="view"><canvas id="scene" width="1100" height="680"></canvas><div id="toasts"></div><div class="hud hmap"><canvas id="minimap" width="300" height="210"></canvas></div><div class="hud hstat"><canvas id="status" width="270" height="176"></canvas></div><div class="overlay" id="overlay"><div class="dialog"><span class="eyebrow" id="eyebrow">GOTOWY NA START?</span><h2 id="message">Wybierz tor i rywali</h2><p id="detail">Gaz: ↑ / W · hamulec i wsteczny: ↓ / S · skręt: ← → / A D. P: pauza, R: reset auta.</p><button id="action" class="primary">▶ Rozpocznij wyścig</button></div></div></div><div class="bottom"><span id="hint">Na zakrętach odpuść gaz: auto ma bezwładność i może wpaść w poślizg.</span><span>WASD / STRZAŁKI · P · R</span></div></section><aside><section class="panel settings"><div class="sh"><span class="eyebrow">USTAWIENIA</span><h2>Twój wyścig</h2></div><div class="fields"><div class="fld"><label for="track">Tor</label><select id="track"><option value="monza">Monza · Italia</option><option value="silverstone">Silverstone · Wielka Brytania</option><option value="nordschleife">Nordschleife · Niemcy</option></select></div><div class="fld"><label for="opponents">Liczba przeciwników <strong id="opponentValue">5</strong></label><input id="opponents" type="range" min="0" max="12" value="5"><div class="range"><span>0</span><span>12</span></div></div><div class="fld"><label for="laps">Okrążenia <strong id="lapValue">3</strong></label><input id="laps" type="range" min="1" max="30" value="3"><div class="range"><span>1</span><span>30</span></div></div><div class="fld"><label for="preset">Poziom trudności</label><select id="preset"><option value="easy">Łatwy</option><option value="normal" selected>Normalny</option><option value="hard">Trudny</option><option value="custom">Własny</option></select></div><div class="fld"><label for="hd">Zarzucanie auta (poślizg) <strong id="hdValue">50%</strong></label><input id="hd" type="range" min="0" max="100" value="50"><div class="range"><span>stabilne</span><span>mocne</span></div></div><div class="fld"><label for="damage">Siła uszkodzeń <strong id="damageValue">100%</strong></label><input id="damage" type="range" min="0" max="150" value="100"><div class="range"><span>brak</span><span>150%</span></div></div><div class="fld"><label for="aimin">Najsłabszy rywal <strong id="aiminValue">95%</strong></label><input id="aimin" type="range" min="70" max="120" value="95"><div class="range"><span>70%</span><span>120%</span></div></div><div class="fld"><label for="aimax">Najlepszy rywal <strong id="aimaxValue">110%</strong></label><input id="aimax" type="range" min="80" max="140" value="110"><div class="range"><span>80%</span><span>140%</span></div></div></div><div class="btns"><button id="start" class="primary full">▶ Nowy wyścig</button><button id="pause" class="full" disabled>Ⅱ Pauza</button></div><div class="note"><b>Model jazdy</b><p>Przyspieszanie, hamowanie, opór toczenia, przyczepność zależna od nawierzchni, boczny poślizg i automatyczne biegi. Wypadnięcie z toru wyraźnie spowalnia.</p></div></section><section class="panel map-panel"><span class="eyebrow">STATYSTYKI</span><h2 style="margin:6px 0 0;font-size:23px">Okrążenia</h2><table class="laps"><thead><tr><th>#</th><th>S1</th><th>S2</th><th>S3</th><th>Czas</th></tr></thead><tbody id="lapsb"></tbody></table><p><b class="pu">fioletowy</b> = najlepszy w wyścigu (także od rywali) · <b class="gr">zielony</b> = Twój rekord · <b class="ye">żółty</b> = wolniej</p></section></aside></div><footer>Gra działa lokalnie. Tory i auta rysowane są w Canvas bez bibliotek i zewnętrznych grafik.</footer></main></body></html>
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1427">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="APEX Racing">
+  <meta name="description" content="Trzy wielkie tory (Monza, Silverstone, Nordschleife). Prowadzenie z bezwładnością, poślizg, model uszkodzeń i sterowanie dotykowe na Androida.">
+  <meta property="og:title" content="APEX / Wyścigi z góry">
+  <meta property="og:description" content="Trzy wielkie tory (Monza, Silverstone, Nordschleife). Prowadzenie z bezwładnością, poślizg, model uszkodzeń i walka koło w koło.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>APEX / Wyścigi z góry</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="tracks.js"></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="desktop-header">
+      <div>
+        <span class="eyebrow">TOP-DOWN RACING / ANDROID &amp; DESKTOP</span>
+        <h1>APEX <em>RACING</em></h1>
+        <p>Trzy wielkie tory. Prowadzenie z bezwładnością. Walka koło w koło.</p>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" class="chip install-chip" hidden>⬇ Zainstaluj na Androidzie</button>
+        <span class="chip" id="verChip">◉ V16 (1.16.0)</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="panel main">
+        <div class="bar desktop-only">
+          <div>
+            <span class="eyebrow">WYŚCIG</span>
+            <h2 id="title">Monza</h2>
+          </div>
+          <span class="tag" id="state">GOTOWY</span>
+        </div>
+
+        <div class="stats desktop-only">
+          <div><small>OKRĄŻENIE</small><strong id="lap">1 / 3</strong></div>
+          <div><small>POZYCJA</small><strong id="position">1 / 1</strong></div>
+          <div><small>PRĘDKOŚĆ</small><strong id="speed">0 km/h</strong></div>
+          <div><small>BIEG</small><strong id="gear">N</strong></div>
+          <div><small>STAN</small><strong id="cond">100%</strong></div>
+          <div><small>CZAS</small><strong id="time">00:00.0</strong></div>
+        </div>
+
+        <div class="sectors desktop-only">
+          <div id="b0"><small>S1</small><strong>--</strong><em></em></div>
+          <div id="b1"><small>S2</small><strong>--</strong><em></em></div>
+          <div id="b2"><small>S3</small><strong>--</strong><em></em></div>
+          <div id="blast"><small>OSTATNIE OKR.</small><strong>-:--.---</strong></div>
+          <div id="bbest"><small>NAJLEPSZE OKR.</small><strong>-:--.---</strong></div>
+        </div>
+
+        <div class="view">
+          <canvas id="scene" width="1100" height="680"></canvas>
+          <div id="toasts"></div>
+
+          <!-- Kompaktowy pasek HUD dla telefonów / Androida -->
+          <div class="mobile-hud">
+            <div class="mh-left">
+              <div class="mh-stat"><small>OKR</small><strong id="mLap">1 / 3</strong></div>
+              <div class="mh-stat"><small>POZ</small><strong id="mPos">1 / 1</strong></div>
+              <div class="mh-stat"><small>STAN</small><strong id="mCond">100%</strong></div>
+              <div class="mh-stat mh-time"><small>CZAS</small><strong id="mTime">00:00.0</strong></div>
+            </div>
+            <div class="mh-right">
+              <button type="button" id="mLaps" class="mh-btn" aria-label="Czasy okrążeń">⏱</button>
+              <button type="button" id="mSettings" class="mh-btn" aria-label="Ustawienia">⚙</button>
+              <button type="button" id="mFull" class="mh-btn" aria-label="Pełny ekran">⛶</button>
+              <button type="button" id="mReset" class="mh-btn" aria-label="Reset auta" disabled>↺</button>
+              <button type="button" id="mPause" class="mh-btn" aria-label="Pauza" disabled>Ⅱ</button>
+            </div>
+          </div>
+
+          <div class="hud hmap"><canvas id="minimap" width="300" height="210"></canvas></div>
+          <div class="hud hstat"><canvas id="status" width="270" height="176"></canvas></div>
+
+          <!-- Licznik prędkości i biegu na telefonach -->
+          <div class="mobile-speedo" aria-hidden="true">
+            <strong id="mSpeed">0</strong>
+            <div class="ms-meta">
+              <span id="mGear">N</span>
+              <small>km/h</small>
+            </div>
+          </div>
+
+          <!-- Przyciski dotykowe dla Androida / ekranów dotykowych -->
+          <div class="touch-controls" aria-label="Sterowanie dotykowe">
+            <div class="tc-group tc-steer">
+              <button type="button" class="tc-btn tc-arrow" data-key="a" aria-label="Skręt w lewo">◀</button>
+              <button type="button" class="tc-btn tc-arrow" data-key="d" aria-label="Skręt w prawo">▶</button>
+            </div>
+            <div class="tc-group tc-pedals">
+              <button type="button" class="tc-btn tc-hb" data-key=" " aria-label="Hamulec ręczny"><span>RĘCZNY</span></button>
+              <button type="button" class="tc-btn tc-brake" data-key="s" aria-label="Hamulec i wsteczny"><span>HAMULEC</span></button>
+              <button type="button" class="tc-btn tc-gas" data-key="w" aria-label="Gaz"><span>GAZ</span></button>
+            </div>
+          </div>
+
+          <div class="overlay" id="overlay">
+            <div class="dialog">
+              <span class="eyebrow" id="eyebrow">GOTOWY NA START?</span>
+              <h2 id="message">Wybierz tor i rywali</h2>
+              <p id="detail">Auto zawsze w środku ekranu, a przy dużej prędkości kamera oddala się. Na telefonie użyj przycisków dotykowych lub obróć ekran poziomo.</p>
+              <div class="dialog-btns">
+                <button id="action" class="primary">▶ Rozpocznij wyścig</button>
+                <button type="button" class="mobile-only-btn" onclick="document.getElementById('mSettings').click()">⚙ Ustawienia</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom desktop-only">
+          <span id="hint">Dotyk lub WASD/Strzałki · Ręczny: drift · Naprawa w strefie BOX przy mecie (3,5 s).</span>
+          <span>WASD / STRZAŁKI · P · R</span>
+        </div>
+      </section>
+
+      <div id="sheetBackdrop" class="sheet-backdrop"></div>
+
+      <aside>
+        <section class="panel settings">
+          <div class="sh sheet-head">
+            <div>
+              <span class="eyebrow">USTAWIENIA</span>
+              <h2>Twój wyścig</h2>
+            </div>
+            <button type="button" class="sheet-close" data-close-sheet aria-label="Zamknij">✕</button>
+          </div>
+          <div class="fields">
+            <div class="fld">
+              <label for="track">Tor</label>
+              <select id="track">
+                <option value="monza">Monza · Italia</option>
+                <option value="silverstone">Silverstone · Wielka Brytania</option>
+                <option value="nordschleife">Nordschleife · Niemcy</option>
+              </select>
+            </div>
+            <div class="fld">
+              <label for="opponents">Liczba przeciwników <strong id="opponentValue">5</strong></label>
+              <input id="opponents" type="range" min="0" max="12" value="5">
+              <div class="range"><span>0</span><span>12</span></div>
+            </div>
+            <div class="fld">
+              <label for="laps">Okrążenia <strong id="lapValue">3</strong></label>
+              <input id="laps" type="range" min="1" max="30" value="3">
+              <div class="range"><span>1</span><span>30</span></div>
+            </div>
+            <div class="fld">
+              <label for="preset">Poziom trudności</label>
+              <select id="preset">
+                <option value="easy">Łatwy</option>
+                <option value="normal" selected>Normalny</option>
+                <option value="hard">Trudny</option>
+                <option value="custom">Własny</option>
+              </select>
+            </div>
+            <div class="fld">
+              <label for="hd">Zarzucanie auta (poślizg) <strong id="hdValue">50%</strong></label>
+              <input id="hd" type="range" min="0" max="100" value="50">
+              <div class="range"><span>stabilne</span><span>mocne</span></div>
+            </div>
+            <div class="fld">
+              <label for="damage">Siła uszkodzeń <strong id="damageValue">100%</strong></label>
+              <input id="damage" type="range" min="0" max="150" value="100">
+              <div class="range"><span>brak</span><span>150%</span></div>
+            </div>
+            <div class="fld">
+              <label for="aimin">Najsłabszy rywal <strong id="aiminValue">95%</strong></label>
+              <input id="aimin" type="range" min="70" max="120" value="95">
+              <div class="range"><span>70%</span><span>120%</span></div>
+            </div>
+            <div class="fld">
+              <label for="aimax">Najlepszy rywal <strong id="aimaxValue">110%</strong></label>
+              <input id="aimax" type="range" min="80" max="140" value="110">
+              <div class="range"><span>80%</span><span>140%</span></div>
+            </div>
+          </div>
+          <div class="btns">
+            <button id="start" class="primary full">▶ Nowy wyścig</button>
+            <button id="pause" class="full" disabled>Ⅱ Pauza</button>
+          </div>
+          <div class="note">
+            <b>Kamera i Android</b>
+            <p>Auto jest stale wyśrodkowane, a przy wyższej prędkości widok płynnie się oddala. Gra działa offline jako aplikacja PWA oraz w projekcie Android (<code>com.apexracing.game</code>).</p>
+          </div>
+        </section>
+
+        <section class="panel map-panel">
+          <div class="sheet-head">
+            <div>
+              <span class="eyebrow">STATYSTYKI</span>
+              <h2 style="margin:6px 0 0;font-size:23px">Okrążenia</h2>
+            </div>
+            <button type="button" class="sheet-close" data-close-sheet aria-label="Zamknij">✕</button>
+          </div>
+          <table class="laps">
+            <thead><tr><th>#</th><th>S1</th><th>S2</th><th>S3</th><th>Czas</th></tr></thead>
+            <tbody id="lapsb"></tbody>
+          </table>
+          <p><b class="pu">fioletowy</b> = najlepszy w wyścigu (także od rywali) · <b class="gr">zielony</b> = Twój rekord · <b class="ye">żółty</b> = wolniej</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="desktop-only">Gra działa lokalnie i offline. Tory i auta rysowane są w Canvas bez bibliotek i zewnętrznych grafik.</footer>
+  </main>
+</body>
+</html>
