@@ -166,7 +166,7 @@ function update(dt){if(!race||race.state!=="running")return;if(race.cd>0){race.c
  const tg=i=>(.6+.4*d.t[i])*(d.p[i]?.3:1),gF=(tg(0)+tg(1))/2,gR=(tg(2)+tg(3))/2,pw=.3+.7*d.eng,cap=grass?(gravel?112:147):VMAX*(.65+.35*pw),spd=Math.abs(fwd),q2=(spd/VMAX)**2,gFe=gF*(1+.3*q2*d.fw),gRe=gR*(1+.3*q2*d.rw);
  let acc=gas?accelPx(fwd)*pw:0;if(brake)acc-=fwd>6?378:105;if(hb&&fwd>28)acc-=154;
  fwd+=acc*dt;fwd-=fwd*(gravel?3.2:grass?1.65:gas?.0015:.19)*dt;fwd-=fwd*.22*d.p.reduce((a,b)=>a+b,0)*dt;fwd=clamp(fwd,-67,cap);
- let grip=grass?(gravel?2:2.4):clamp(7.2-Math.max(0,spd-189)*.0243,3,7.2);grip*=clamp(gRe,.3,1.4);const ps=clamp(Math.abs(steer)*spd/210,0,1),rg=hb?.2:clamp(1-sl*.6*clamp((ps-.35)/.65,0,1)*(gas?1:brake?.7:.25),.25,1);if(!grass)grip*=rg*(1+2.5*(1-sl));{const l0=lat;lat*=Math.exp(-grip*dt);if(fwd>0)fwd=Math.min(cap,fwd+Math.abs(l0-lat)*.55)}
+ let grip=grass?(gravel?2:2.4):clamp(7.2-Math.max(0,spd-189)*.0243,3,7.2);grip*=clamp(gRe,.3,1.4);const ps=clamp(Math.abs(steer)*spd/210,0,1),rg=hb?.2:clamp(1-sl*.6*clamp((ps-.35)/.65,0,1)*(gas?1:brake?.7:.25),.25,1);if(!grass)grip*=rg*(1+2.5*(1-sl));lat*=Math.exp(-grip*dt);
  const om=Math.min(1.9,462*gFe/Math.max(spd,1))*(1+.5*(1-rg)),pull=-(((1-tg(0))+.4*(1-tg(2)))-((1-tg(1))+.4*(1-tg(3))))*.5,dev=Math.max(0,(gFe-gRe)/gFe-.15)+(1-rg)*.6;
  car.spin+=-lat*dev*(.07+.07*sl)*dt;car.spin*=Math.exp(-(3+2.5*(1-sl))*dt);
  car.a+=(steer*clamp(spd/77,0,1)*om*(fwd>=0?1:-1)*(grass?.7:1)*(hb?1.35:1)+car.spin+pull*clamp(spd/140,0,1))*dt;
