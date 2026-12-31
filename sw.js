@@ -1,4 +1,4 @@
-const CACHE_VERSION = "apex-racing-v20";
+const CACHE_VERSION = "apex-racing-v21";
 const ASSETS = [
   "/",
   "/index.html",

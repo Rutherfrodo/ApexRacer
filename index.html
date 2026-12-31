@@ -33,7 +33,7 @@
         <button id="nextSongBtn" class="chip audio-chip" title="Następny utwór">♪ Apex Velocity</button>
         <button id="muteBtn" class="chip audio-chip" title="Wycisz / włącz dźwięk">🔊</button>
         <button id="installBtn" class="chip install-chip" hidden>⬇ Zainstaluj na Androidzie</button>
-        <span class="chip" id="verChip">◉ V20 (1.20.0)</span>
+        <span class="chip" id="verChip">◉ V21 (1.21.0)</span>
       </div>
     </header>
 
@@ -124,6 +124,10 @@
               <span class="eyebrow" id="eyebrow">GOTOWY NA START?</span>
               <h2 id="message">Wybierz tor i rywali</h2>
               <p id="detail">Auto zawsze w środku ekranu, a przy dużej prędkości kamera oddala się. Na telefonie użyj przycisków dotykowych lub obróć ekran poziomo.</p>
+              <div class="quick-car">
+                <label for="carModelQuick">Model auta</label>
+                <select id="carModelQuick"></select>
+              </div>
               <div class="dialog-btns">
                 <button id="action" class="primary">▶ Rozpocznij wyścig</button>
                 <button type="button" class="mobile-only-btn" onclick="document.getElementById('mSettings').click()">⚙ Ustawienia</button>
@@ -157,6 +161,11 @@
                 <option value="silverstone">Silverstone · Wielka Brytania</option>
                 <option value="nordschleife">Nordschleife · Niemcy</option>
               </select>
+            </div>
+            <div class="fld fld-car">
+              <label for="carModel">Model auta</label>
+              <select id="carModel"></select>
+              <div id="carStats" class="car-stats"></div>
             </div>
             <div class="fld">
               <label for="opponents">Liczba przeciwników <strong id="opponentValue">5</strong></label>
