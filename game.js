@@ -143,7 +143,7 @@ function start(){setTrack();const count=Number($("opponents").value),air=aiRange
  const sk=Array.from({length:count},(_,i)=>lerp(air[1],air[0],count>1?i/(count-1):0)).sort(()=>Math.random()-.5);
  bots=Array.from({length:count},(_,i)=>{const s=-(i*50+12),q=pointAt(s);return{s:(s+track.length)%track.length,lap:-1,pace:0,skill:sk[i],ot:0,side:i%2?1:-1,seed:i*1.9,lane:(i%2?1:-1)*16,dmg:0,rb:1,st:0,kmax:-9,cur:[],secT:0,color:["#faac8c","#b69dff","#8fe2b3","#f6cf83","#f18aa6"][i%5],x:q.x,y:q.y,a:q.angle}});
  particles=[];race={state:"running",time:0,laps:Number($("laps").value),place:count+1,dm,pit:0,cd:5,go:0,slide:clamp(Number($("hd").value)/100,0,1),best:[1/0,1/0,1/0],bestLap:1/0};resetLaps();
- $("overlay").classList.add("hidden");$("pause").disabled=false;if($("mPause"))$("mPause").disabled=false;if($("mReset"))$("mReset").disabled=false;$("state").textContent="WYŚCIG";$("hint").textContent=HINT;keys.clear();touchKeys.clear();activePointers.clear();document.body.classList.add("racing");document.body.classList.remove("sheet-open","show-settings","show-laps");view.x=car.x;view.y=car.y;view.sp=0;view.zoom=baseZoom(0);requestWakeLock();if(window.APEX_AUDIO)APEX_AUDIO.unlock();hud()}
+ $("overlay").classList.add("hidden");$("pause").disabled=false;if($("mPause"))$("mPause").disabled=false;if($("mReset"))$("mReset").disabled=false;$("state").textContent="WYŚCIG";$("hint").textContent=HINT;keys.clear();clearTouchInputs();document.body.classList.add("racing");document.body.classList.remove("sheet-open","show-settings","show-laps");view.x=car.x;view.y=car.y;view.sp=0;view.zoom=baseZoom(0);requestWakeLock();if(window.APEX_AUDIO)APEX_AUDIO.unlock();hud()}
 function resetCar(){if(!car||!race||race.state==="finished")return;const n=nearest(car.x,car.y),q=pointAt(n.s);car.x=q.x;car.y=q.y;car.a=q.angle;car.vx=car.vy=car.spin=0;car.lastS=n.s;car.hint=n.i;particles=[];view.x=car.x;view.y=car.y}
 function show(eye,title,detail,button){$("eyebrow").textContent=eye;$("message").textContent=title;$("detail").textContent=detail;$("action").textContent=button;$("overlay").classList.remove("hidden")}
 function end(eye,title,detail){race.state="finished";$("pause").disabled=true;if($("mPause"))$("mPause").disabled=true;if($("mReset"))$("mReset").disabled=true;document.body.classList.remove("racing");releaseWakeLock();$("state").textContent=eye==="META"?"META":"WYCOFANY";show(eye,title,detail,"▶ Jeszcze raz")}
@@ -160,7 +160,9 @@ function update(dt){if(!race||race.state!=="running")return;if(race.cd>0){race.c
  const c0=Math.cos(car.a),s0=Math.sin(car.a);let fwd=c0*car.vx+s0*car.vy,lat=-s0*car.vx+c0*car.vy;
  const inPit=n.s>T.pa&&n.s<T.pb&&n.off>hw*.9&&n.off<hw+T.pw+8,tar=T.style==="tarmac"&&T.gv[n.i]&&n.d<hw+40;
  const grass=n.d>hw+12&&!inPit&&!tar,gravel=grass&&T.style==="gravel"&&T.gv[n.i]&&n.d<hw+36;
- const gas=!car.dead&&(keys.has("arrowup")||keys.has("w")||touchKeys.has("w")),brake=keys.has("arrowdown")||keys.has("s")||touchKeys.has("s"),steerIn=((keys.has("arrowright")||keys.has("d")||touchKeys.has("d"))?1:0)-((keys.has("arrowleft")||keys.has("a")||touchKeys.has("a"))?1:0),rate=(steerIn===0||steerIn*car.st<0)?9:4.5,steer=(car.st+=clamp(steerIn-car.st,-rate*dt,rate*dt)),hb=!car.dead&&(keys.has(" ")||touchKeys.has(" ")),sl=race.slide;
+ const kbSteer=((keys.has("arrowright")||keys.has("d"))?1:0)-((keys.has("arrowleft")||keys.has("a"))?1:0);
+ const gas=!car.dead&&(keys.has("arrowup")||keys.has("w")||touchKeys.has("w")),brake=keys.has("arrowdown")||keys.has("s")||touchKeys.has("s");
+ const steerIn=analogActive?analogSteer:kbSteer,rate=analogActive?22:(steerIn===0||steerIn*car.st<0)?9:4.5,steer=(car.st+=clamp(steerIn-car.st,-rate*dt,rate*dt)),hb=!car.dead&&(keys.has(" ")||touchKeys.has(" ")),sl=race.slide;
  const tg=i=>(.6+.4*d.t[i])*(d.p[i]?.3:1),gF=(tg(0)+tg(1))/2,gR=(tg(2)+tg(3))/2,pw=.3+.7*d.eng,cap=grass?(gravel?112:147):VMAX*(.65+.35*pw),spd=Math.abs(fwd),q2=(spd/VMAX)**2,gFe=gF*(1+.3*q2*d.fw),gRe=gR*(1+.3*q2*d.rw);
  let acc=gas?accelPx(fwd)*pw:0;if(brake)acc-=fwd>6?378:105;if(hb&&fwd>28)acc-=154;
  fwd+=acc*dt;fwd-=fwd*(gravel?3.2:grass?1.65:gas?.0015:.19)*dt;fwd-=fwd*.22*d.p.reduce((a,b)=>a+b,0)*dt;fwd=clamp(fwd,-67,cap);
@@ -242,11 +244,28 @@ function prefetch(){if(!car||!track)return;const cx=Math.floor(view.x/TS),cy=Mat
 const audioState={running:false,cd:0,go:0,speedKmh:0,gas:false,brake:false,gear:"N",slip:0,offRoad:0,dead:false,nearestBotDist:9999,nearestBotKmh:0};
 function loop(t){const dt=Math.min((t-last)/1000||0,.035);last=t;if(frame%15===0)fit();if(race&&race.state==="running"&&race.cd>0){audioState.running=true;audioState.cd=race.cd;audioState.go=0;audioState.speedKmh=0;audioState.gas=keys.has("arrowup")||keys.has("w")||touchKeys.has("w");audioState.brake=false;audioState.gear="1";audioState.slip=0;audioState.offRoad=0;audioState.dead=false;audioState.nearestBotDist=9999}else if(!race||race.state!=="running"){audioState.running=false}update(dt);if(window.APEX_AUDIO)APEX_AUDIO.update(audioState);draw();prefetch();frame++;if(frame%3===0){if(car)drawMap();drawStatus()}requestAnimationFrame(loop)}
 
-// ---------- sterowanie dotykowe i funkcje mobilne ----------
+// ---------- sterowanie dotykowe i wirtualny drążek analogowy ----------
 const touchKeys=new Set(),activePointers=new Map();
+let analogSteer=0,analogActive=false,steerPointerId=null;
+function updateSteerVisual(val,px){
+ const pad=$("steerPad"),knob=$("steerKnob"),fill=$("steerFill");
+ if(!pad||!knob)return;
+ knob.style.transform=`translateX(${px.toFixed(1)}px)`;
+ pad.setAttribute("aria-valuenow",String(Math.round(val*100)));
+ if(fill){
+  const pct=Math.abs(val)*42;
+  fill.style.width=`${pct.toFixed(1)}%`;
+  fill.style.left=val>=0?"50%":`${(50-pct).toFixed(1)}%`;
+ }
+}
+function resetAnalogSteer(){
+ steerPointerId=null;analogActive=false;analogSteer=0;
+ const pad=$("steerPad");if(pad)pad.classList.remove("active");
+ updateSteerVisual(0,0);
+}
 function syncTouchButtons(){document.querySelectorAll("[data-key]").forEach(btn=>btn.classList.toggle("active",touchKeys.has(btn.dataset.key)))}
 function recomputeTouchKeys(){touchKeys.clear();for(const k of activePointers.values())touchKeys.add(k);syncTouchButtons()}
-function clearTouchInputs(){activePointers.clear();touchKeys.clear();syncTouchButtons()}
+function clearTouchInputs(){activePointers.clear();touchKeys.clear();syncTouchButtons();resetAnalogSteer()}
 function bindTouchControls(){
  document.querySelectorAll("[data-key]").forEach(btn=>{
   const key=btn.dataset.key;
@@ -258,6 +277,38 @@ function bindTouchControls(){
   btn.addEventListener("lostpointercapture",up);
   btn.addEventListener("contextmenu",e=>e.preventDefault());
  });
+ const pad=$("steerPad"),knob=$("steerKnob");
+ if(pad&&knob){
+  const apply=e=>{
+   const r=pad.getBoundingClientRect();
+   const kw=knob.offsetWidth||74;
+   const maxDx=Math.max(24,(r.width-kw)*0.48);
+   const raw=clamp((e.clientX-(r.left+r.width/2))/maxDx,-1,1);
+   const dz=0.04,a=Math.abs(raw);
+   analogSteer=a<=dz?0:Math.sign(raw)*Math.pow((a-dz)/(1-dz),1.15);
+   updateSteerVisual(analogSteer,raw*maxDx);
+  };
+  pad.addEventListener("pointerdown",e=>{
+   e.preventDefault();
+   if(window.APEX_AUDIO)APEX_AUDIO.unlock();
+   if(steerPointerId!==null)return;
+   steerPointerId=e.pointerId;analogActive=true;
+   pad.classList.add("active");
+   if(pad.setPointerCapture)try{pad.setPointerCapture(e.pointerId)}catch{}
+   apply(e);
+   if(navigator.vibrate)try{navigator.vibrate(8)}catch{}
+  },{passive:false});
+  pad.addEventListener("pointermove",e=>{
+   if(e.pointerId!==steerPointerId)return;
+   e.preventDefault();
+   apply(e);
+  },{passive:false});
+  const endSteer=e=>{if(e.pointerId===steerPointerId)resetAnalogSteer()};
+  pad.addEventListener("pointerup",endSteer);
+  pad.addEventListener("pointercancel",endSteer);
+  pad.addEventListener("lostpointercapture",endSteer);
+  pad.addEventListener("contextmenu",e=>e.preventDefault());
+ }
 }
 let wakeLock=null;
 async function requestWakeLock(){if("wakeLock" in navigator&&document.visibilityState==="visible")try{wakeLock=await navigator.wakeLock.request("screen")}catch{}}

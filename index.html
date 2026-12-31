@@ -33,7 +33,7 @@
         <button id="nextSongBtn" class="chip audio-chip" title="Następny utwór">♪ Apex Velocity</button>
         <button id="muteBtn" class="chip audio-chip" title="Wycisz / włącz dźwięk">🔊</button>
         <button id="installBtn" class="chip install-chip" hidden>⬇ Zainstaluj na Androidzie</button>
-        <span class="chip" id="verChip">◉ V17 (1.17.0)</span>
+        <span class="chip" id="verChip">◉ V18 (1.18.0)</span>
       </div>
     </header>
 
@@ -102,8 +102,15 @@
           <!-- Przyciski dotykowe dla Androida / ekranów dotykowych -->
           <div class="touch-controls" aria-label="Sterowanie dotykowe">
             <div class="tc-group tc-steer">
-              <button type="button" class="tc-btn tc-arrow" data-key="a" aria-label="Skręt w lewo">◀</button>
-              <button type="button" class="tc-btn tc-arrow" data-key="d" aria-label="Skręt w prawo">▶</button>
+              <div id="steerPad" class="analog-pad" role="slider" aria-label="Analogowy drążek skrętu" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+                <span class="ap-arrow ap-left" aria-hidden="true">◀</span>
+                <span class="ap-center" aria-hidden="true"></span>
+                <span class="ap-arrow ap-right" aria-hidden="true">▶</span>
+                <span id="steerFill" class="ap-fill" aria-hidden="true"></span>
+                <div id="steerKnob" class="ap-knob" aria-hidden="true">
+                  <span class="ap-knob-grip"></span>
+                </div>
+              </div>
             </div>
             <div class="tc-group tc-pedals">
               <button type="button" class="tc-btn tc-hb" data-key=" " aria-label="Hamulec ręczny"><span>RĘCZNY</span></button>
