@@ -5,9 +5,9 @@ let W=1100,H=680,DPR=1;
 // Jednostki: 1 km/h na liczniku = 1,4737 px/s; V-max 300 km/h
 const PX=1.4,KMH=.95/PX,VMAX=300/KMH,ACC=43.4;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-// Przyspieszanie (km/h na s) w funkcji prędkości: do 150 km/h bez zmian, 150–250 o 30% wolniej, 250–300 o 40% wolniej
+// Przyspieszanie (km/h na s) w funkcji prędkości: do 120 km/h bazowe, 120–200 o 30% wolniej, 200–250 o 50% wolniej, 250–300 o 70% wolniej
 const AOLD=v=>29.5*Math.max(0,1-(v/278)**2);
-function accelKmh(v){if(v>=250)return AOLD(250)*.6*Math.max(0,1-(v-250)/60);return AOLD(v)*(v<150?1:v<165?lerp(1,.7,(v-150)/15):.7)}
+function accelKmh(v){if(v>=250)return AOLD(250)*.3*Math.max(0,1-(v-250)/60);return AOLD(v)*(v<120?1:v<200?.7:.5)}
 const accelPx=f=>accelKmh(Math.max(0,f)*KMH)/KMH;
 // Dopasowanie rozmiaru płótna do okna z uwzględnieniem DPR (ostry obraz na telefonach)
 function fit(){const r=cv.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height),dpr=Math.min(window.devicePixelRatio||1,2);if(w>180&&h>120&&(w!==W||h!==H||dpr!==DPR)){W=w;H=h;DPR=dpr;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}}
@@ -202,7 +202,7 @@ function update(dt){if(!race||race.state!=="running")return;if(race.cd>0){race.c
   if(blk){const dl=b.lane-blk.l;if(b.ot<=0){b.side=m-blk.l>=m+blk.l?1:-1;b.ot=2.5}const room=b.side>0?m-blk.l:m+blk.l;if(room>=22)lt=blk.l+b.side*Math.min(36,room);
    if(bd<154&&Math.abs(dl)<20)tgt*=1.03;if(bd<70&&Math.abs(dl)<28)tgt=Math.min(tgt,blk.v*.95)}
   else if(bes){const sg=b.lane-bes.l>=0?1:-1,room=sg>0?m-bes.l:m+bes.l;if(room>=20)lt=bes.l+sg*Math.min(34,room)}
-  b.pace=clamp(b.pace+(tgt>b.pace?Math.max(3,accelPx(b.pace))*b.skill:-364)*dt,0,520);b.s+=b.pace*dt;if(b.s>=T.length){b.s-=T.length;b.lap++}
+  b.pace=clamp(b.pace+(tgt>b.pace?Math.max(.5,accelPx(b.pace))*b.skill:-364)*dt,0,520);b.s+=b.pace*dt;if(b.s>=T.length){b.s-=T.length;b.lap++}
   sectorTick(b,false,b.lap*T.length+b.s);
   const q=pointAt(b.s),bx=-Math.sin(q.angle),by=Math.cos(q.angle);b.ltS=b.ltS===undefined?lt:b.ltS+(lt-b.ltS)*clamp(dt*3,0,1);b.lane+=clamp((clamp(b.ltS,-m,m)-b.lane)*clamp(dt*2.5,0,1),-63*dt,63*dt);const nxp=q.x+bx*b.lane,nyp=q.y+by*b.lane,a0=b.a;if(Math.hypot(nxp-b.x,nyp-b.y)>.05*dt*60)b.a+=wrap(Math.atan2(nyp-b.y,nxp-b.x)-b.a)*clamp(dt*12,0,1);b.st=lerp(b.st,clamp(Math.atan(wrap(b.a-a0)/dt*28/Math.max(b.pace,30)),-.5,.5),clamp(dt*8,0,1));b.x=nxp;b.y=nyp;
   const dist=Math.hypot(car.x-b.x,car.y-b.y);
